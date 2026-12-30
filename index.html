@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>لوحة حمني</title>
+<style>
+:root{--bg:#101a2b;--card:#1a2740;--ink:#e8eef7;--soft:#9fb0c9;--mint:#6fd3a8;--bad:#f08a8a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,"Segoe UI",Tahoma,sans-serif}
+main{max-width:620px;margin:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 90px)}
+section{display:none}section.on{display:block}
+h1{margin:0 0 8px;font-size:1.5rem}h2{font-size:1.05rem;margin:0 0 8px}
+.box{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+.big{font-size:3rem;font-weight:800;color:var(--mint);font-variant-numeric:tabular-nums;text-align:center}
+progress{width:100%;height:12px;accent-color:var(--mint)}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid #34486b;border-radius:10px;padding:8px 10px;max-width:100%}
+textarea{width:100%}button{cursor:pointer}.go,.sel{background:var(--mint);color:#0d2019;border-color:var(--mint);font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.row>input,.row>select{flex:1;min-width:90px}
+ul{list-style:none;padding:0;margin:6px 0}li{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #2b3d5e;padding:6px 0}
+li.done span{text-decoration:line-through;color:var(--soft)}small{color:var(--soft)}
+nav{position:fixed;bottom:0;inset-inline:0;display:flex;background:var(--card);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;background:none;font-size:.8rem;padding:8px 0;color:var(--soft)}nav button b{display:block;font-size:1.4rem}nav button.on{color:var(--mint)}
+label{display:block;font-size:.9rem;color:var(--soft)}label input{width:100%}
+</style>
+</head>
+<body><main>
+<h1>لوحة حمني</h1>
+
+<section id="t0" class="on">
+<div class="box"><div class="big" id="days"></div><div style="text-align:center">يوماً على امتحانات نصف الترم (24 يناير 2027)</div></div>
+<div class="box"><h2>إنجاز اليوم</h2><div id="today"></div><progress id="todayBar" max="4"></progress></div>
+<div class="box"><h2>صندوق الدجاج</h2><div class="fund"></div><progress class="fundBar"></progress></div>
+<div class="box" id="quote"></div>
+</section>
+
+<section id="t1">
+<div class="box">
+<select id="subject" aria-label="المادة"></select>
+<div class="row"><input id="newSub" placeholder="مادة متأخرة"><button id="addSub">أضف مادة</button></div>
+<div class="big" id="clock"></div><div id="phase" style="text-align:center"></div>
+<div class="row"><button class="go" id="play">بدء</button><button id="pause">إيقاف مؤقت</button><button id="reset">إعادة تعيين</button></div>
+<div class="row"><label>دقائق المذاكرة<input id="work" type="number" min="1"></label><label>دقائق الراحة<input id="rest" type="number" min="1"></label></div>
+</div>
+<div class="box"><h2>مهام اليوم</h2><div class="row"><input id="task" placeholder="مهمة جديدة"><button id="addTask">أضف</button></div><ul id="tasks"></ul></div>
+</section>
+
+<section id="t2">
+<div class="box"><h2>دخل ومصاريف</h2>
+<div class="row"><input id="amount" type="number" inputmode="decimal" placeholder="المبلغ د.ل" value="15"><select id="cat"><option>دخل</option><option>مواصلات</option><option>أكل</option><option>شخصي</option><option>أخرى</option></select><button class="go" id="addMoney">سجّل</button></div>
+<div>الرصيد المتاح: <b id="bal"></b></div><div>صافي آخر 7 أيام: <b id="week"></b></div><ul id="money"></ul></div>
+<div class="box"><h2>صندوق الدجاج البلدي</h2><div class="fund"></div><progress class="fundBar"></progress>
+<div class="row"><input id="move" type="number" inputmode="decimal" placeholder="المبلغ"><button id="doMove">تحويل مبلغ للصندوق</button></div>
+<label>الهدف (2000 إلى 3000 د.ل)<input id="goal" type="number"></label></div>
+<div class="box"><h2>حاسبة الجدوى</h2><small>الأرقام المبدئية افتراضية، غيّرها بأسعار السوق.</small><div id="calc"></div><div id="result"></div></div>
+</section>
+
+<section id="t3">
+<div class="box"><h2>طاقتك اليوم</h2><div class="row" id="energy"></div></div>
+<div class="box"><h2>إنجاز اليوم واللحظات الإيجابية</h2><textarea id="note" rows="3"></textarea><button class="go" id="saveNote">احفظ</button><ul id="journal"></ul></div>
+<div class="box"><h2>بياناتي</h2><div class="row"><button id="exp">تصدير نسخة احتياطية (JSON)</button><button id="imp">استيراد نسخة احتياطية</button><button id="wipe" style="color:var(--bad)">مسح البيانات</button></div><input type="file" id="file" accept=".json,application/json" hidden></div>
+</section>
+</main>
+<nav></nav>
+<script>
+const $=i=>document.getElementById(i),KEY="hamni";
+const blank=()=>({subs:[],sessions:{},tasks:[],money:[],goal:3000,work:25,rest:5,energy:{},notes:{},calc:{}});
+let D=blank();try{Object.assign(D,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){alert("تعذر الحفظ على هذا الجهاز، صدّر نسخة احتياطية.")}};
+const day=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const num=v=>+(+v).toFixed(2),lyd=v=>num(v)+" د.ل";
+function el(tag,text,fn){const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;return e}
+function list(id,arr,make){$(id).replaceChildren(...arr.map(make))}
+["🏠 الرئيسية","📚 القراية","🐔 الميزانية","📝 مذكّرتي"].forEach((t,i)=>{const [ic,name]=t.split(" "),b=el("button",name,()=>{document.querySelectorAll("section,nav button").forEach(x=>x.classList.remove("on"));$("t"+i).classList.add("on");b.classList.add("on")});b.prepend(el("b",ic));if(!i)b.className="on";document.querySelector("nav").append(b)});
+const QUOTES=["خطوة صغيرة اليوم أفضل من خطة كبيرة مؤجلة.","الانتقال يأخذ وقتاً، وأنت تمشي فيه.","يكفيك اليوم جلسة واحدة للبداية.","الهدوء يساعدك على الفهم أكثر من العجلة.","ما أنجزته أمس يُحسب لك.","الراحة جزء من الدوام.","رزق اليوم يُجمع ديناراً ديناراً."];
+const sum=f=>D.money.filter(f).reduce((s,m)=>s+m.a,0);
+const fund=()=>sum(m=>m.c=="صندوق");
+const balance=()=>sum(m=>m.c=="دخل")-sum(m=>m.c!="دخل");
+function render(){
+ const now=new Date(),t=day();
+ $("days").textContent=Math.max(0,Math.round((new Date(2027,0,24)-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5));
+ const n=D.sessions[t]||0;$("today").textContent=n+" / 4 جلسات";$("todayBar").value=n;
+ $("quote").textContent=QUOTES[Math.floor(Date.parse(t)/864e5)%QUOTES.length];
+ const f=fund();document.querySelectorAll(".fund").forEach(e=>e.textContent=lyd(f)+" من "+lyd(D.goal)+" ("+Math.min(100,Math.round(f/D.goal*100))+"%)");
+ document.querySelectorAll(".fundBar").forEach(e=>{e.max=D.goal;e.value=f});
+ const cur=$("subject").value;list("subject",D.subs.length?D.subs:["بدون مادة"],s=>el("option",s));if(D.subs.includes(cur))$("subject").value=cur;
+ list("tasks",D.tasks.filter(k=>k.d==t||!k.ok),k=>{const li=el("li","");li.className=k.ok?"done":"";const c=el("input","");c.type="checkbox";c.checked=k.ok;c.onchange=()=>{k.ok=c.checked;k.d=t;save();render()};li.append(c,el("span",k.x),el("button","حذف",()=>{D.tasks.splice(D.tasks.indexOf(k),1);save();render()}));return li});
+ $("bal").textContent=lyd(balance());
+ const from=day(new Date(now.getFullYear(),now.getMonth(),now.getDate()-6)),w=m=>m.d>=from&&m.c!="صندوق";
+ $("week").textContent=lyd(sum(m=>w(m)&&m.c=="دخل")-sum(m=>w(m)&&m.c!="دخل"));
+ list("money",D.money.slice(-10).reverse(),m=>{const li=el("li","");li.append(el("span",m.d+" "+m.c+": "+lyd(m.a)),el("button","حذف",()=>{if(confirm("حذف هذا السطر؟")){D.money.splice(D.money.indexOf(m),1);save();render()}}));return li});
+ $("goal").value=D.goal;$("work").value=D.work;$("rest").value=D.rest;
+ list("energy",["مرتاح","عادي","تعبان"],x=>{const b=el("button",x,()=>{D.energy[t]=x;save();render()});if(D.energy[t]==x)b.className="sel";return b});
+ $("note").value=D.notes[t]||"";
+ list("journal",[...new Set([...Object.keys(D.notes),...Object.keys(D.energy)])].sort().reverse(),d=>el("li",d+" "+(D.energy[d]?"("+D.energy[d]+") ":"")+(D.notes[d]||"")));
+}
+// pomodoro: يعتمد على وقت الانتهاء فلا يتأخر إذا قُفلت الشاشة
+let resting=false,end=0,left=D.work*60,timer=0,audio;
+const paint=()=>{$("clock").textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");$("phase").textContent=resting?"راحة":"مذاكرة"};
+function beep(){try{const o=audio.createOscillator();o.connect(audio.destination);o.start();o.stop(audio.currentTime+.6)}catch(e){}}
+function stop(){clearInterval(timer);timer=0}
+function tick(){left=Math.max(0,Math.round((end-Date.now())/1000));if(!left){stop();beep();if(!resting){const t=day();D.sessions[t]=(D.sessions[t]||0)+1;save();render()}resting=!resting;left=(resting?D.rest:D.work)*60}paint()}
+$("play").onclick=()=>{if(timer)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){}end=Date.now()+left*1000;timer=setInterval(tick,500)};
+$("pause").onclick=()=>{if(timer){tick();stop()}};
+$("reset").onclick=()=>{stop();resting=false;left=D.work*60;paint()};
+["work","rest","goal"].forEach(k=>$(k).onchange=()=>{const v=+$(k).value;if(v>0)D[k]=v;save();render();if(k!="goal"&&!timer){left=(resting?D.rest:D.work)*60;paint()}});
+const add=(id,fn)=>{const v=$(id).value.trim();if(v){fn(v);$(id).value="";save();render()}};
+$("addSub").onclick=()=>add("newSub",v=>{if(!D.subs.includes(v))D.subs.push(v)});
+$("addTask").onclick=()=>add("task",v=>D.tasks.push({x:v,ok:false,d:day()}));
+$("addMoney").onclick=()=>add("amount",v=>{if(+v>0)D.money.push({a:num(v),c:$("cat").value,d:day()})});
+$("doMove").onclick=()=>add("move",v=>{if(+v>0&&+v<=balance())D.money.push({a:num(v),c:"صندوق",d:day()});else alert("المبلغ أكبر من الرصيد المتاح أو غير صحيح.")});
+$("saveNote").onclick=()=>{D.notes[day()]=$("note").value.trim();save();render()};
+const FIELDS=[["n","عدد الدجاج",50],["bird","سعر الدجاجة",30],["house","تجهيز الحظيرة",500],["feed","سعر كيلو العلف",3],["kg","علف الدجاجة يومياً (كغ)",0.11],["eggs","البيض المتوقع يومياً",30],["egg","سعر البيضة",1]];
+function calc(){const v=k=>D.calc[k]??FIELDS.find(f=>f[0]==k)[2];
+ const cost=v("n")*v("kg")*v("feed")*30,setup=v("n")*v("bird")+v("house")+cost,profit=v("eggs")*30*v("egg")-cost;
+ $("result").replaceChildren(el("p","التكلفة التأسيسية (مع علف أول شهر): "+lyd(setup)),el("p","علف الشهر: "+lyd(cost)),el("p","الربح الشهري التقريبي: "+lyd(profit)+(profit>0?"، استرداد التأسيس خلال "+Math.ceil(setup/profit)+" شهر":"، خسارة بهذه الأرقام")))}
+FIELDS.forEach(([k,name,def])=>{const l=el("label",name),i=el("input","");i.type="number";i.step="any";i.value=D.calc[k]??def;i.oninput=()=>{D.calc[k]=+i.value;save();calc()};l.append(i);$("calc").append(l)});
+$("exp").onclick=()=>{const a=el("a","");a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:"application/json"}));a.download="hamni-"+day()+".json";a.click()};
+$("imp").onclick=()=>$("file").click();
+$("file").onchange=async e=>{try{const x=JSON.parse(await e.target.files[0].text());if(!Array.isArray(x.money)||!Array.isArray(x.tasks))throw 0;if(confirm("استبدال البيانات الحالية؟")){D=Object.assign(blank(),x);save();location.reload()}}catch(err){alert("الملف ليس نسخة احتياطية صالحة.")}e.target.value=""};
+$("wipe").onclick=()=>{if(confirm("مسح كل البيانات؟")&&confirm("تأكيد أخير: لا يمكن التراجع.")){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}};
+render();calc();paint();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body></html>
