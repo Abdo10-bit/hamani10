@@ -23,6 +23,15 @@ li.done span{text-decoration:line-through;color:var(--soft)}small{color:var(--so
 nav{position:fixed;bottom:0;inset-inline:0;display:flex;background:var(--card);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav button{flex:1;border:0;background:none;font-size:.8rem;padding:8px 0;color:var(--soft)}nav button b{display:block;font-size:1.4rem}nav button.on{color:var(--mint)}
 label{display:block;font-size:.9rem;color:var(--soft)}label input{width:100%}
+/* تنسيق جدول المصروفات */
+.table-wrap{overflow-x:auto;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:.92rem;text-align:right}
+th,td{padding:8px 6px;border-bottom:1px solid #2b3d5e;vertical-align:middle}
+th{color:var(--soft);font-weight:600;white-space:nowrap}
+td.amt{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.in{color:var(--mint)}
+td.out{color:var(--bad)}
+td.del button{padding:4px 8px;font-size:.8rem;color:var(--bad);border-color:#4b3545}
 </style>
 </head>
 <body><main>
@@ -53,8 +62,29 @@ label{display:block;font-size:.9rem;color:var(--soft)}label input{width:100%}
 
 <section id="t2">
 <div class="box"><h2>دخل ومصاريف</h2>
-<div class="row"><input id="amount" type="number" inputmode="decimal" placeholder="المبلغ د.ل" value="15"><select id="cat"><option>دخل</option><option>مواصلات</option><option>أكل</option><option>شخصي</option><option>أخرى</option></select><button class="go" id="addMoney">سجّل</button></div>
-<div>الرصيد المتاح: <b id="bal"></b></div><div>صافي آخر 7 أيام: <b id="week"></b></div><ul id="money"></ul></div>
+<div class="row">
+  <input id="amount" type="number" inputmode="decimal" placeholder="المبلغ د.ل" value="15">
+  <select id="cat"><option>دخل</option><option>مواصلات</option><option>أكل</option><option>شخصي</option><option>أخرى</option></select>
+</div>
+<div class="row">
+  <input id="reason" type="text" placeholder="السبب / شنو المصروف بالضبط؟ (اختياري)">
+  <button class="go" id="addMoney">سجّل</button>
+</div>
+<div>الرصيد المتاح: <b id="bal"></b></div><div>صافي آخر 7 أيام: <b id="week"></b></div>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>التاريخ</th>
+        <th>السبب / البيان</th>
+        <th>المبلغ</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="money"></tbody>
+  </table>
+</div>
+</div>
 <div class="box"><h2>صندوق الدجاج البلدي</h2><div class="fund"></div><progress class="fundBar"></progress>
 <div class="row"><input id="move" type="number" inputmode="decimal" placeholder="المبلغ"><button id="doMove">تحويل مبلغ للصندوق</button><button id="doBack">سحب للرصيد</button></div>
 <label>الهدف (2000 إلى 3000 د.ل)<input id="goal" type="number"></label></div>
@@ -95,7 +125,17 @@ function render(){
  $("bal").textContent=lyd(balance());
  const from=day(new Date(now.getFullYear(),now.getMonth(),now.getDate()-6)),w=m=>m.d>=from&&m.c!="صندوق";
  $("week").textContent=lyd(sum(m=>w(m)&&m.c=="دخل")-sum(m=>w(m)&&m.c!="دخل"));
- list("money",D.money.slice(-10).reverse(),m=>{const li=el("li","");li.append(el("span",m.d+" "+(m.c=="صندوق"&&m.a<0?"سحب من الصندوق":m.c)+": "+lyd(Math.abs(m.a))),el("button","حذف",()=>{if(confirm("حذف هذا السطر؟")){D.money.splice(D.money.indexOf(m),1);save();render()}}));return li});
+ // الجدول التراكمي الكامل (الأحدث فوق)
+ list("money",D.money.slice().reverse(),m=>{
+  const tr=el("tr","");
+  const label=m.c=="صندوق"?(m.a<0?"سحب من الصندوق":"تحويل للصندوق"):(m.r?m.c+" - "+m.r:m.c);
+  const tdAmt=el("td",lyd(Math.abs(m.a)));
+  tdAmt.className="amt "+(m.c=="دخل"||(m.c=="صندوق"&&m.a<0)?"in":"out");
+  const tdDel=el("td","");tdDel.className="del";
+  tdDel.append(el("button","حذف",()=>{if(confirm("حذف هذا السطر؟")){D.money.splice(D.money.indexOf(m),1);save();render()}}));
+  tr.append(el("td",m.d),el("td",label),tdAmt,tdDel);
+  return tr;
+ });
  const done=D.log.filter(x=>x.d>=from),mins=sub=>done.filter(x=>x.s==sub).reduce((a,x)=>a+x.m,0),all=done.reduce((a,x)=>a+x.m,0);
  const hm=m=>Math.floor(m/60)+" س "+(m%60)+" د";
  $("total").textContent=all?"المجموع: "+hm(all):"لا توجد جلسات بعد. أول جلسة تظهر هنا.";
@@ -124,7 +164,7 @@ $("reset").onclick=()=>{stop();resting=false;left=D.work*60;paint()};
 const add=(id,fn)=>{const v=$(id).value.trim();if(v){fn(v);$(id).value="";save();render()}};
 $("addSub").onclick=()=>add("newSub",v=>{if(!D.subs.includes(v))D.subs.push(v)});
 $("addTask").onclick=()=>add("task",v=>D.tasks.push({x:v,ok:false,d:day()}));
-$("addMoney").onclick=()=>add("amount",v=>{if(+v>0)D.money.push({a:num(v),c:$("cat").value,d:day()})});
+$("addMoney").onclick=()=>{const v=$("amount").value.trim(),r=$("reason").value.trim();if(+v>0){D.money.push({a:num(v),c:$("cat").value,r,d:day()});$("amount").value="";$("reason").value="";save();render()}};
 $("doMove").onclick=()=>add("move",v=>{if(+v>0&&+v<=balance())D.money.push({a:num(v),c:"صندوق",d:day()});else alert("المبلغ أكبر من الرصيد المتاح أو غير صحيح.")});
 $("doBack").onclick=()=>add("move",v=>{if(+v>0&&+v<=fund())D.money.push({a:-num(v),c:"صندوق",d:day()});else alert("المبلغ أكبر من الموجود في الصندوق أو غير صحيح.")});
 $("saveNote").onclick=()=>{D.notes[day()]=$("note").value.trim();save();render()};
